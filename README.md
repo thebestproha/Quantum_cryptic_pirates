@@ -31,7 +31,7 @@ The platform helps learners move beyond theoretical explanations by constructing
 
 Watch Qubit Studio in action:
 
-**YouTube Demo:** [PASTE YOUR YOUTUBE VIDEO URL HERE]
+**YouTube Demo:** [YT](https://www.youtube.com/watch?v=-my_IeBb8ys)
 
 The demonstration showcases the platform's interactive quantum learning environment, including circuit construction, simulation, Bloch Sphere visualization, entanglement experiments, compilation, foundations, tutorials, and challenges.
 
