@@ -1,0 +1,323 @@
+.challenges-workspace {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.challenges-layout {
+  display: grid;
+  grid-template-columns: minmax(270px, 0.38fr) minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.challenges-panel {
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: linear-gradient(145deg, rgb(17 26 37 / 92%), rgb(12 18 26 / 94%));
+  box-shadow: var(--shadow-panel);
+}
+
+.challenges-kicker {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.challenges-title {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-xl);
+  font-weight: 580;
+  letter-spacing: -0.02em;
+}
+
+.challenges-subtitle {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.challenges-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.challenges-filter-btn.is-active {
+  color: #dffbff;
+  border-color: rgb(86 216 230 / 45%);
+  background: rgb(86 216 230 / 13%);
+}
+
+.challenges-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.challenges-list-btn {
+  display: grid;
+  width: 100%;
+  gap: 4px;
+  padding: 10px 12px;
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-panel-raised);
+  cursor: pointer;
+  text-align: left;
+  transition:
+    border-color 140ms ease,
+    background 140ms ease,
+    color 140ms ease;
+}
+
+.challenges-list-btn:hover {
+  color: var(--color-text-primary);
+  border-color: var(--color-border-strong);
+}
+
+.challenges-list-btn.is-active {
+  color: #dffbff;
+  border-color: rgb(86 216 230 / 40%);
+  background: rgb(86 216 230 / 10%);
+}
+
+.challenges-list-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.challenges-list-title {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.challenges-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.challenges-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.challenges-badge {
+  padding: 4px 8px;
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: rgb(255 255 255 / 3%);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.challenges-prompt {
+  margin: var(--space-4) 0 0;
+  color: var(--color-text-primary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.challenges-context-box {
+  margin-top: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: rgb(8 12 18 / 55%);
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+.challenges-context-box p {
+  margin: 0;
+}
+
+.challenges-options-list {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.challenges-option-btn {
+  justify-content: flex-start;
+  text-align: left;
+  min-height: 36px;
+  padding: 8px 12px;
+}
+
+.challenges-option-btn.is-selected {
+  border-color: rgb(86 216 230 / 48%);
+  background: rgb(86 216 230 / 13%);
+  color: #dffbff;
+}
+
+.challenges-builder-box {
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: rgb(8 12 18 / 60%);
+}
+
+.challenges-constraints-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: 10px;
+}
+
+.challenges-gate-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: var(--space-2);
+}
+
+.challenges-gate-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.challenges-select-field {
+  display: grid;
+  gap: 6px;
+}
+
+.challenges-select-field label {
+  color: #d5deea;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.challenges-select {
+  min-height: 38px;
+  padding: 0 10px;
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-panel);
+  font: inherit;
+}
+
+.challenges-op-list {
+  display: grid;
+  gap: 6px;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.challenges-op-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 7px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-panel-raised);
+  font-size: 11px;
+}
+
+.challenges-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.challenges-hint-box {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid rgb(162 138 255 / 26%);
+  border-radius: var(--radius-sm);
+  background: rgb(162 138 255 / 7%);
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.challenges-result-box {
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-panel-raised);
+}
+
+.challenges-result-summary {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.challenges-result-details {
+  margin: var(--space-2) 0 0;
+  padding-left: 18px;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.challenges-measurement-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.challenges-measurement-pill {
+  padding: 5px 9px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: rgb(8 12 18 / 65%);
+  color: var(--color-text-primary);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1100px) {
+  .challenges-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 460px) {
+  .challenges-panel {
+    padding: var(--space-4);
+  }
+}
