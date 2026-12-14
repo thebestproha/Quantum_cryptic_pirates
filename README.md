@@ -21,7 +21,7 @@ The platform helps learners move beyond theoretical explanations by constructing
 | Live Project Website | [Open Qubit Studio](https://qubit-studiopirates-sooty.vercel.app/overview) |
 | Interactive Quantum Lab | [Explore Quantum Lab](https://qubit-studiopirates-sooty.vercel.app/quantum-lab) |
 | GitHub Repository | [View Source Code](https://github.com/thebestproha/Quantum_cryptic_pirates) |
-| YouTube Demonstration | [Add YouTube Video URL] |
+| YouTube Demonstration | [https://www.youtube.com/watch?v=-my_IeBb8ys] |
 | Hackathon | Quantum Learn-a-Thon |
 | Selected Track | Track 07 – Qubits and Quantum Circuits Generation |
 
