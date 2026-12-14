@@ -1,11 +1,13 @@
-import { Activity, Orbit } from "lucide-react";
+import { Activity, Moon, Orbit, Sun } from "lucide-react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import type { PropsWithChildren } from "react";
 import { StatusIndicator } from "../../components/ui/StatusIndicator";
 import { navigationItems } from "../navigation";
+import { useTheme } from "../theme/ThemeContext";
 
 export function AppShell({ children }: PropsWithChildren) {
   const { pathname } = useLocation();
+  const { theme, toggleTheme } = useTheme();
   const activeItem =
     navigationItems.find((item) => item.path === pathname) ?? navigationItems[0];
 
@@ -61,7 +63,7 @@ export function AppShell({ children }: PropsWithChildren) {
           <div>
             <p className="convention-note-title">One source of truth</p>
             <p className="convention-note-copy">
-              A future engine will provide the state each view reads.
+              All simulation results come from one shared engine.
             </p>
           </div>
         </div>
@@ -84,11 +86,26 @@ export function AppShell({ children }: PropsWithChildren) {
           <div className="topbar-meta">
             <StatusIndicator
               className="build-status"
-              label="FOUNDATION"
-              status="in-progress"
+              label="SIMULATOR READY"
+              status="ready"
             />
             <span className="topbar-divider" />
             <span className="team-label">TEAM WORKSPACE</span>
+            <button
+              aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
+              aria-pressed={theme === "dark"}
+              className="theme-toggle"
+              onClick={toggleTheme}
+              title={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
+              type="button"
+            >
+              {theme === "light" ? (
+                <Moon aria-hidden="true" size={15} />
+              ) : (
+                <Sun aria-hidden="true" size={15} />
+              )}
+              <span>{theme === "light" ? "Dark" : "Light"}</span>
+            </button>
           </div>
         </header>
         <main className="main-content">{children}</main>

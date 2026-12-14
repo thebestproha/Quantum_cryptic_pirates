@@ -8,9 +8,10 @@ import type {
   QuantumGate,
   RotationGateType,
 } from "../../types";
-import { BlochSphereView } from "../bloch-sphere";
+import { BlochSphereView, type BlochBeforeAfterState } from "../bloch-sphere";
 import { AmplitudeBreakdown } from "./AmplitudeBreakdown";
 import type { FoundationsEngineBridge } from "./types";
+import { trySimulate } from "./engineSafety";
 
 export interface GateExplorerProps {
   readonly engine?: FoundationsEngineBridge;
@@ -76,25 +77,58 @@ export function GateExplorer({ engine }: GateExplorerProps) {
     operations: [...prepOps, { gate: selectedOperationGate }],
   };
 
-  const beforeSim = engine?.simulator?.simulate({ circuit: beforeCircuit });
-  const afterSim = engine?.simulator?.simulate({ circuit: afterCircuit });
+  const { response: beforeSim, error: beforeCallbackError } = trySimulate(
+    engine?.simulator,
+    beforeCircuit,
+  );
+  const { response: afterSim, error: afterCallbackError } = trySimulate(
+    engine?.simulator,
+    afterCircuit,
+  );
 
   const beforeState = beforeSim && beforeSim.ok ? beforeSim.result.state : null;
   const afterState = afterSim && afterSim.ok ? afterSim.result.state : null;
-  const simError = afterSim && !afterSim.ok ? afterSim.error : null;
+  const simError =
+    beforeCallbackError ??
+    afterCallbackError ??
+    (afterSim && !afterSim.ok ? afterSim.error : null);
 
   const gateDisplayLabel = isRotationGate(selectedGate)
     ? `${selectedGate}(${(angleValid ? parsedAngle : 0).toFixed(2)} rad)`
     : `${selectedGate}(q0)`;
 
-  const beforeAfter =
-    beforeState && afterState && engine?.resolveBlochInput
-      ? {
-          before: engine.resolveBlochInput(beforeState, 0),
-          after: engine.resolveBlochInput(afterState, 0),
-          gateLabel: gateDisplayLabel,
-        }
-      : null;
+  let beforeAfter: BlochBeforeAfterState | null = null;
+  if (beforeState && afterState && engine?.resolveBlochInput) {
+    try {
+      beforeAfter = {
+        before: engine.resolveBlochInput(beforeState, 0),
+        after: engine.resolveBlochInput(afterState, 0),
+        gateLabel: gateDisplayLabel,
+      };
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? `Engine Bloch callback failed: ${error.message}`
+          : "Engine Bloch callback failed with an unknown error.";
+      if (!simError) {
+        // Keep the existing gate/measurement UI available and surface the callback error.
+        // `beforeAfter` remains null rather than presenting fabricated coordinates.
+        return (
+          <div className="foundations-topic-stack">
+            <div className="foundations-error-banner" role="alert">
+              <StatusIndicator label="BLOCH_CALLBACK_ERROR" status="error" />
+              <span>{message}</span>
+            </div>
+            <AmplitudeBreakdown
+              canMeasure={Boolean(engine?.measure)}
+              state={afterState}
+              title={`Output state after ${gateDisplayLabel}`}
+            />
+          </div>
+        );
+      }
+    }
+  }
 
   return (
     <div className="foundations-topic-stack">

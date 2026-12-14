@@ -25,6 +25,23 @@ const maximallyMixedQubit1: BlochSphereInput = {
 };
 
 describe("BlochSphereView", () => {
+  it("sizes the canvas backing store to its container", () => {
+    const getContext = vi
+      .spyOn(HTMLCanvasElement.prototype, "getContext")
+      .mockReturnValue(null);
+
+    try {
+      render(<BlochSphereView blochInput={zeroStateInput} />);
+
+      const canvas = document.querySelector("canvas");
+      expect(canvas).not.toBeNull();
+      expect(canvas?.width).toBe(360);
+      expect(canvas?.height).toBe(360);
+    } finally {
+      getContext.mockRestore();
+    }
+  });
+
   it("renders cartesian and spherical readouts including null phi at |0>", () => {
     render(<BlochSphereView blochInput={zeroStateInput} />);
 
@@ -219,5 +236,26 @@ describe("BlochSphereView", () => {
     expect(resolveBlochInput).toHaveBeenCalledWith(sampleTwoQubitState, 1);
     expect(screen.getByText(/REDUCED SUBSYSTEM/i)).toBeInTheDocument();
     expect(screen.getByText("90.0°")).toBeInTheDocument();
+  });
+
+  it("renders a callback error instead of throwing or fabricating coordinates", () => {
+    const state: QuantumState = {
+      qubitCount: 1,
+      amplitudes: [
+        { real: 1, imaginary: 0 },
+        { real: 0, imaginary: 0 },
+      ],
+    };
+
+    render(
+      <BlochSphereView
+        resolveBlochInput={() => {
+          throw new Error("Resolver unavailable");
+        }}
+        state={state}
+      />,
+    );
+
+    expect(screen.getByRole("alert")).toHaveTextContent(/Resolver unavailable/i);
   });
 });

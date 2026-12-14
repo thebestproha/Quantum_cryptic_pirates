@@ -7,7 +7,20 @@
       name="description"
       content="Qubit Studio — learn how mathematics becomes quantum circuits."
     />
-    <meta name="theme-color" content="#080c12" />
+    <meta name="theme-color" content="#F8FAFC" />
+    <script>
+      let theme = "light";
+      try {
+        const savedTheme = window.localStorage.getItem("qubit-studio-theme");
+        theme = savedTheme === "dark" ? "dark" : "light";
+      } catch (error) {
+        console.error("Unable to read the saved theme preference.", error);
+      }
+      document.documentElement.dataset.theme = theme;
+      document
+        .querySelector('meta[name="theme-color"]')
+        .setAttribute("content", theme === "dark" ? "#0B1020" : "#F8FAFC");
+    </script>
     <title>Qubit Studio — From Mathematics to Quantum Circuits</title>
   </head>
   <body>

@@ -50,27 +50,39 @@ export function BlochSphereView({
     internalQubitIndex;
 
   // Build subsystem entries strictly from engine-computed inputs or resolver callback.
-  const resolvedSubsystems = useMemo<readonly BlochSubsystemInput[]>(() => {
+  const resolvedSubsystems = useMemo<{
+    readonly entries: readonly BlochSubsystemInput[];
+    readonly error: string | null;
+  }>(() => {
     if (qubits && qubits.length > 0) {
-      return qubits;
+      return { entries: qubits, error: null };
     }
 
     if (state && resolveBlochInput) {
-      return Array.from({ length: state.qubitCount }, (_, qubitIndex) => ({
-        bloch: resolveBlochInput(state, qubitIndex),
-        qubitLabel: `q${qubitIndex}`,
-      }));
+      try {
+        return {
+          entries: Array.from({ length: state.qubitCount }, (_, qubitIndex) => ({
+            bloch: resolveBlochInput(state, qubitIndex),
+            qubitLabel: `q${qubitIndex}`,
+          })),
+          error: null,
+        };
+      } catch (error) {
+        const message =
+          error instanceof Error ? error.message : "Unknown engine callback error.";
+        return { entries: [], error: message };
+      }
     }
 
-    return [];
+    return { entries: [], error: null };
   }, [qubits, resolveBlochInput, state]);
 
   const activeSubsystem = useMemo<BlochSubsystemInput | null>(() => {
-    if (resolvedSubsystems.length > 0) {
+    if (resolvedSubsystems.entries.length > 0) {
       return (
-        resolvedSubsystems.find(
+        resolvedSubsystems.entries.find(
           (item) => item.bloch.qubitIndex === selectedQubitIndex,
-        ) ?? resolvedSubsystems[0]
+        ) ?? resolvedSubsystems.entries[0]
       );
     }
 
@@ -113,7 +125,29 @@ export function BlochSphereView({
   }
 
   const isMultiQubitContext =
-    (state !== null && state.qubitCount > 1) || resolvedSubsystems.length > 1;
+    (state !== null && state.qubitCount > 1) || resolvedSubsystems.entries.length > 1;
+
+  if (resolvedSubsystems.error) {
+    return (
+      <Panel
+        aria-label={title}
+        className={`bloch-module-panel bloch-module-panel--pending ${className}`.trim()}
+      >
+        <div className="bloch-panel-header">
+          <div>
+            <p className="section-kicker">REDUCED SINGLE-QUBIT VIEW</p>
+            <h2>{title}</h2>
+            <p className="bloch-panel-subtitle">{subtitle}</p>
+          </div>
+          <StatusIndicator label="ENGINE CALLBACK ERROR" status="error" />
+        </div>
+        <p className="bloch-pending-message" role="alert">
+          The shared engine&apos;s Bloch reduction callback failed:{" "}
+          <code>{resolvedSubsystems.error}</code>
+        </p>
+      </Panel>
+    );
+  }
 
   // Pending engine state: a QuantumState was supplied without a reduction resolver or precomputed input
   if (!activeSubsystem && state && !resolveBlochInput) {
@@ -214,7 +248,11 @@ export function BlochSphereView({
           onSelectQubit={handleSelectQubit}
           onToggleBeforeState={() => setShowBeforeState((prev) => !prev)}
           purity={activeSubsystem.purity}
-          qubits={resolvedSubsystems.length > 0 ? resolvedSubsystems : undefined}
+          qubits={
+            resolvedSubsystems.entries.length > 0
+              ? resolvedSubsystems.entries
+              : undefined
+          }
           selectedQubitIndex={activeInput.qubitIndex}
           showBeforeState={showBeforeState}
         />

@@ -35,7 +35,15 @@ export function ReducedDensityMatrixCard({
     );
   }
 
-  const isPure = result.isSeparable ?? result.purity >= 0.995;
+  const purity = Math.max(0, Math.min(1, result.purity));
+  const isExplicitlySeparable = result.isSeparable === true;
+  const isExplicitlyEntangled = result.isSeparable === false;
+  const purityOnlyStatus = purity >= 0.995 ? "PURE SUBSYSTEM" : "MIXED SUBSYSTEM";
+  const statusLabel = isExplicitlySeparable
+    ? "PURE / SEPARABLE"
+    : isExplicitlyEntangled
+      ? "MIXED / ENTANGLED"
+      : purityOnlyStatus;
 
   return (
     <Panel
@@ -48,8 +56,12 @@ export function ReducedDensityMatrixCard({
           <h3>Reduced density matrix ρ_q{qubitIndex}</h3>
         </div>
         <StatusIndicator
-          label={isPure ? "PURE / SEPARABLE" : "MIXED / ENTANGLED"}
-          status={isPure ? "ready" : "in-progress"}
+          label={statusLabel}
+          status={
+            isExplicitlySeparable || (!isExplicitlyEntangled && purity >= 0.995)
+              ? "ready"
+              : "in-progress"
+          }
         />
       </div>
 

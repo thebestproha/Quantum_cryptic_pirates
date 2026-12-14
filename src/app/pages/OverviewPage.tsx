@@ -1,4 +1,11 @@
-import { ArrowDownRight, ArrowUpRight, Braces, Orbit, Waypoints } from "lucide-react";
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  Braces,
+  Orbit,
+  Play,
+  Waypoints,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import { ButtonLink } from "../../components/ui/ButtonLink";
 import { Panel } from "../../components/ui/Panel";
@@ -20,13 +27,19 @@ export function OverviewPage() {
             to <span>quantum circuits.</span>
           </h1>
           <p className="hero-description">
-            A shared simulator will connect matrices, quantum states, circuits, and
-            measurement so each operation can be explored from every angle.
+            Explore quantum states, circuits, and measurement through the shared
+            classical state-vector simulator.
           </p>
-          <ButtonLink to="/foundations">
-            Explore the foundations
-            <ArrowUpRight aria-hidden="true" size={16} />
-          </ButtonLink>
+          <div className="hero-actions">
+            <ButtonLink to="/quantum-lab">
+              <Play aria-hidden="true" size={15} />
+              Start an experiment
+            </ButtonLink>
+            <ButtonLink to="/foundations" variant="secondary">
+              Explore foundations
+              <ArrowUpRight aria-hidden="true" size={16} />
+            </ButtonLink>
+          </div>
         </div>
 
         <section
@@ -44,8 +57,8 @@ export function OverviewPage() {
             </div>
             <StatusIndicator
               className="roadmap-status"
-              label="PLANNED"
-              status="planned"
+              label="ENGINE CONNECTED"
+              status="ready"
             />
           </div>
           <ul className="representation-list">
@@ -79,7 +92,8 @@ export function OverviewPage() {
             </li>
           </ul>
           <p className="roadmap-footnote">
-            Shared simulation and synchronized views are not implemented yet.
+            Gate operations, probabilities, and reduced Bloch states use shared engine
+            results.
           </p>
         </section>
       </div>
@@ -90,7 +104,7 @@ export function OverviewPage() {
             <p className="section-kicker">YOUR WORKSPACE</p>
             <h2 id="workspace-title">A connected learning environment</h2>
           </div>
-          <span className="section-index">01 — 08</span>
+          <span className="section-index">01 — 10</span>
         </div>
 
         <div className="module-grid">
@@ -121,17 +135,16 @@ export function OverviewPage() {
           <Braces aria-hidden="true" size={18} />
         </div>
         <div>
-          <p className="foundation-banner-title">The foundation is in place.</p>
+          <p className="foundation-banner-title">The learning modules are connected.</p>
           <p className="foundation-banner-copy">
-            Shared contracts and little-endian indexing are ready. Quantum calculations
-            will appear here only when the simulation engine is implemented and
-            verified.
+            Shared circuits and module exercises run through a local classical
+            state-vector simulator. No quantum hardware execution is claimed.
           </p>
         </div>
         <StatusIndicator
           className="foundation-banner-status"
-          label="ENGINE NOT YET IMPLEMENTED"
-          status="planned"
+          label="EDUCATIONAL SIMULATOR"
+          status="ready"
         />
       </Panel>
     </div>

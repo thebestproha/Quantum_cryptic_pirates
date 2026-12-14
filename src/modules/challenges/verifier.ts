@@ -6,6 +6,7 @@ import type {
   MeasurementResult,
   QuantumSimulator,
   QuantumState,
+  SimulationError,
   SimulationResult,
 } from "../../types";
 import type {
@@ -13,6 +14,17 @@ import type {
   CircuitChallenge,
   ReasoningChallenge,
 } from "./types";
+
+function getThrownErrorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : "An unexpected error was thrown.";
+}
+
+function createSimulationError(message: string): SimulationError {
+  return {
+    code: "NUMERICAL_FAILURE",
+    message,
+  };
+}
 
 function conjugate(c: ComplexNumber): ComplexNumber {
   return { real: c.real, imaginary: -c.imaginary };
@@ -182,8 +194,25 @@ export function verifyReasoningChallenge(
   const details: string[] = [isCorrect ? challenge.explanation : challenge.hint];
 
   let simulatedResult: SimulationResult | undefined;
+
   if (challenge.referenceCircuit && simulator) {
-    const simResponse = simulator.simulate({ circuit: challenge.referenceCircuit });
+    let simResponse: ReturnType<QuantumSimulator["simulate"]>;
+
+    try {
+      simResponse = simulator.simulate({
+        circuit: challenge.referenceCircuit,
+      });
+    } catch (error) {
+      const simulationError = createSimulationError(getThrownErrorMessage(error));
+
+      return {
+        status: "error",
+        summary: "Simulator threw an error while verifying the reference circuit.",
+        details: [...details, `${simulationError.code}: ${simulationError.message}`],
+        simulationError,
+      };
+    }
+
     if (!simResponse.ok) {
       return {
         status: "error",
@@ -195,6 +224,7 @@ export function verifyReasoningChallenge(
         simulationError: simResponse.error,
       };
     }
+
     simulatedResult = simResponse.result;
     details.push(
       `Simulator reference state: ${formatStateSummary(simResponse.result.state)}.`,
@@ -220,6 +250,7 @@ export function verifyCircuitChallenge(
   measureState?: MeasurementSampler,
 ): ChallengeVerificationResult {
   const constraintCheck = validateChallengeCircuitConstraints(challenge, circuit);
+
   if (!constraintCheck.valid) {
     return {
       status: "failed",
@@ -243,10 +274,23 @@ export function verifyCircuitChallenge(
   let lastMeasurementResult: MeasurementResult | undefined;
 
   for (const testCase of challenge.testCases) {
-    const response = simulator.simulate({
-      circuit,
-      initialState: testCase.initialState,
-    });
+    let response: ReturnType<QuantumSimulator["simulate"]>;
+
+    try {
+      response = simulator.simulate({
+        circuit,
+        initialState: testCase.initialState,
+      });
+    } catch (error) {
+      const simulationError = createSimulationError(getThrownErrorMessage(error));
+
+      return {
+        status: "error",
+        summary: `Simulator threw an error during "${testCase.label}".`,
+        details: [...details, `${simulationError.code}: ${simulationError.message}`],
+        simulationError,
+      };
+    }
 
     if (!response.ok) {
       return {
@@ -258,6 +302,7 @@ export function verifyCircuitChallenge(
     }
 
     lastSimulatedResult = response.result;
+
     const comparison = compareQuantumStatesUpToGlobalPhase(
       testCase.expectedState,
       response.result.state,
@@ -268,6 +313,7 @@ export function verifyCircuitChallenge(
       details.push(
         `Failed "${testCase.label}": expected ${formatStateSummary(testCase.expectedState)}, simulated ${formatStateSummary(response.result.state)} (max amplitude error ${comparison.maxAmplitudeError.toExponential(2)} > tolerance ${challenge.tolerance.toExponential(1)}).`,
       );
+
       return {
         status: "failed",
         summary: `Output state did not match target for "${testCase.label}".`,
@@ -281,13 +327,30 @@ export function verifyCircuitChallenge(
     );
 
     if (measureState) {
-      const measurement = measureState({ state: response.result.state, shots: 200 });
+      let measurement: MeasurementResult;
+
+      try {
+        measurement = measureState({
+          state: response.result.state,
+          shots: 200,
+        });
+      } catch (error) {
+        return {
+          status: "error",
+          summary: `Measurement sampling failed during "${testCase.label}".`,
+          details: [...details, `Measurement error: ${getThrownErrorMessage(error)}`],
+          simulatedResult: response.result,
+        };
+      }
+
       lastMeasurementResult = measurement;
+
       if (testCase.expectedMeasurementKeys) {
         const expectedKeys = new Set(testCase.expectedMeasurementKeys);
         const unexpectedObserved = Object.entries(measurement.counts)
           .filter(([key, count]) => count > 0 && !expectedKeys.has(key))
           .map(([key]) => key);
+
         if (unexpectedObserved.length > 0) {
           return {
             status: "failed",
@@ -305,6 +368,7 @@ export function verifyCircuitChallenge(
   }
 
   details.push(challenge.explanation);
+
   return {
     status: "passed",
     summary: "Challenge passed and verified by QuantumSimulator!",

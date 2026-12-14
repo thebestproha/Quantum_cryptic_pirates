@@ -1,9 +1,16 @@
-# Prompt 01 foundation audit
+# Prompt 01 foundation audit (historical snapshot)
+
+> **Historical status only:** This document records the repository during its
+> foundation phase. Statements below about placeholders, unimplemented
+> modules/simulation, branch setup, and pending work describe that earlier
+> snapshot; they are not a current inventory. For the current application, see
+> [Architecture](./ARCHITECTURE.md), [Module contracts](./MODULE_CONTRACTS.md),
+> and the [demo guide](./DEMO_GUIDE.md).
 
 This checklist records the original Prompt 01 requirements against the
-implementation in this repository. “Foundation complete” means the requested
-architecture, contracts, routes, and tooling are present; it does not mean the
-quantum modules listed as future product work have been implemented.
+foundation implementation at that time. In that phase, “foundation complete”
+meant the requested architecture, contracts, routes, and tooling were present;
+later module implementation and integration were tracked separately.
 
 ## Initial workspace audit
 
@@ -51,18 +58,18 @@ quantum modules listed as future product work have been implemented.
 
 ### Original Prompt 01 ordered steps
 
-| Step                                                          | Result                                 | Evidence / qualification                                                                                                                                                                                      |
-| ------------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Inspect workspace and preserve existing work               | Complete                               | Initial workspace inspection showed it was empty.                                                                                                                                                             |
-| 2. Present proposed architecture and technical decisions      | Partial, repaired in this continuation | The original scaffold was written before a full architecture proposal was presented. Final boundaries and dependency rationale are now documented, but the original sequence cannot be retroactively changed. |
-| 3. Establish React + TypeScript + Vite foundation             | Complete                               | Build and type-check pass.                                                                                                                                                                                    |
-| 4. Configure styling, design tokens, and core dependencies    | Complete                               | Tailwind v4, tokens, local UI primitives, and a documented deferred-dependency policy.                                                                                                                        |
-| 5. Create application shell and functional navigation         | Complete                               | Eight routes, browser smoke test, responsive layout check, and navigation tests.                                                                                                                              |
-| 6. Create shared contracts and module boundaries              | Complete                               | Central contracts, type barrel, engine entry point, ownership/import documentation.                                                                                                                           |
-| 7. Create architecture, design, convention, and workflow docs | Complete                               | All five requested documents and this audit.                                                                                                                                                                  |
-| 8. Configure linting, formatting, and testing                 | Complete                               | ESLint, Prettier, Vitest, Testing Library, strict TypeScript.                                                                                                                                                 |
-| 9. Run application and available checks                       | Complete                               | Vite route smoke test and all final checks passed.                                                                                                                                                            |
-| 10. Report actual implementation and limitations              | Complete                               | This audit and final response separate existing foundations from deferred product features.                                                                                                                   |
+| Step                                                          | Result                            | Evidence / qualification                                                                                                                                                                                                                                                   |
+| ------------------------------------------------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Inspect workspace and preserve existing work               | Complete                          | Initial workspace inspection showed it was empty.                                                                                                                                                                                                                          |
+| 2. Present proposed architecture and technical decisions      | Complete, documented in follow-up | Final boundaries, dependency direction, technology rationale, and implemented-versus-planned scope are documented in `docs/ARCHITECTURE.md` and `README.md`. The original action order cannot be retroactively changed, but the required decision record is now available. |
+| 3. Establish React + TypeScript + Vite foundation             | Complete                          | Build and type-check pass.                                                                                                                                                                                                                                                 |
+| 4. Configure styling, design tokens, and core dependencies    | Complete                          | Tailwind v4, tokens, local UI primitives, and a documented deferred-dependency policy.                                                                                                                                                                                     |
+| 5. Create application shell and functional navigation         | Complete                          | Eight routes, browser smoke test, responsive layout check, and navigation tests.                                                                                                                                                                                           |
+| 6. Create shared contracts and module boundaries              | Complete                          | Central contracts, type barrel, engine entry point, ownership/import documentation.                                                                                                                                                                                        |
+| 7. Create architecture, design, convention, and workflow docs | Complete                          | All five requested documents and this audit.                                                                                                                                                                                                                               |
+| 8. Configure linting, formatting, and testing                 | Complete                          | ESLint, Prettier, Vitest, Testing Library, strict TypeScript.                                                                                                                                                                                                              |
+| 9. Run application and available checks                       | Complete                          | Vite route smoke test and all final checks passed.                                                                                                                                                                                                                         |
+| 10. Report actual implementation and limitations              | Complete                          | This audit and final response separate existing foundations from deferred product features.                                                                                                                                                                                |
 
 ### Original Prompt 01 acceptance criteria
 
@@ -82,11 +89,13 @@ quantum modules listed as future product work have been implemented.
 | No unnecessary backend is introduced            | Complete       | This is a local browser application; no backend was added.                              |
 | No existing functionality is broken             | Not applicable | The initial workspace contained no existing application or user code.                   |
 
-### Product functionality intentionally not implemented
+### Product functionality deferred at the time of this audit
 
 These are product features in the original vision and hackathon requirements,
-not part of the foundation task. They remain unimplemented; the app labels this
-status and shows no fake calculations or results.
+but they were not part of the foundation task. At that time, the features below
+were deferred and the app labeled that status rather than showing fabricated
+calculations or results. This table is a historical record, not a current
+feature inventory.
 
 | Deferred feature                                                                          | Current state                                                                           |
 | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -117,3 +126,23 @@ status and shows no fake calculations or results.
       verifying the workspace had no Git history and the remote had no refs.
 - [x] Run build, lint, tests, formatting checks, dependency audit, and route
       smoke checks before publishing.
+
+## Continuation work status
+
+This section audits the team-contract and repository-readiness work added
+after the original foundation commit. A “complete” status means the local
+implementation and checks below were actually inspected or run; it does not
+mean unimplemented quantum product features are now available.
+
+| Requirement                                                                                                      | Status                        | Evidence / boundary                                                                                                                                                                                                                         |
+| ---------------------------------------------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Extend shared contracts for matrices, simulator requests/responses/errors, measurement requests, and Bloch input | Complete                      | `src/types/quantum.ts` and `src/types/index.ts`; typecheck and build pass.                                                                                                                                                                  |
+| Document units, matrix/state shape, execution order, errors, global phase, measurement and Bloch invariants      | Complete                      | `docs/TEAM_CONTRACTS.md` and `docs/QUANTUM_CONVENTIONS.md`. These define interfaces, not calculation implementations.                                                                                                                       |
+| Provide labeled development examples for requested states, circuits, simulator response, and measurement data    | Complete                      | `src/dev/quantum-fixtures.ts` and focused tests in `src/dev/quantum-fixtures.test.ts`; fixtures are not simulated results.                                                                                                                  |
+| Keep fixtures out of production                                                                                  | Complete                      | Fixture module rejects non-development imports; production JavaScript bundle was searched and contains neither fixture code nor identifying labels.                                                                                         |
+| Add a public type entry point for each requested module                                                          | Complete                      | Eight `src/modules/*/index.ts` barrels; they export contracts only, not feature implementations.                                                                                                                                            |
+| Align team ownership, shared interfaces, and integration instructions                                            | Complete                      | `docs/TEAM_CONTRACTS.md`, `docs/FILE_OWNERSHIP.md`, `docs/INTEGRATION_GUIDE.md`, and revised `docs/TEAM_WORKFLOW.md` / `docs/MODULE_CONTRACTS.md`.                                                                                          |
+| Add PR and CI safeguards                                                                                         | Complete, pending base branch | Expanded `.github/pull_request_template.md`, owner `.github/CODEOWNERS`, and read-only `.github/workflows/ci.yml`. Remote `main` does not yet exist, so the main-targeted workflow cannot run until the owner establishes that branch.      |
+| Verify dependency installation without unnecessary library additions                                             | Complete                      | `npm ls --depth=0` resolves all installed dependencies; deferred visualization libraries remain documented in `README.md`.                                                                                                                  |
+| Run local quality checks                                                                                         | Complete                      | `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test` (8 files / 23 tests), and `npm run build` all pass.                                                                                                                 |
+| Publish the continuation and create teammate branches                                                            | Pending owner approval        | Work remains uncommitted on `feature/foundation`; the only remote branch is `origin/feature/foundation`. No commit, push, PR, or teammate branch was created. Establish/approve `main` first; follow `docs/INTEGRATION_GUIDE.md` afterward. |

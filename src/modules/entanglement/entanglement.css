@@ -4,7 +4,11 @@
   padding: var(--space-5);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: linear-gradient(145deg, rgb(17 26 37 / 90%), rgb(12 18 26 / 94%));
+  background: linear-gradient(
+    145deg,
+    rgb(var(--color-panel-rgb) / 90%),
+    rgb(var(--color-canvas-rgb) / 94%)
+  );
   box-shadow: var(--shadow-panel);
 }
 
@@ -48,7 +52,7 @@
   padding: var(--space-4);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: rgb(255 255 255 / 1.5%);
+  background: rgb(var(--color-overlay-rgb) / 1.5%);
 }
 
 .entanglement-summary-card h2 {
@@ -69,14 +73,14 @@
   display: grid;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
-  border: 1px solid rgb(86 216 230 / 26%);
+  border: 1px solid rgb(var(--color-cyan-rgb) / 26%);
   border-radius: var(--radius-sm);
-  background: rgb(86 216 230 / 7%);
+  background: rgb(var(--color-cyan-rgb) / 7%);
 }
 
 .entanglement-warning-banner p {
   margin: 0;
-  color: #d6ecf3;
+  color: var(--color-text-secondary);
   font-size: 11px;
   line-height: 1.6;
 }
@@ -87,10 +91,10 @@
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3);
-  border: 1px solid rgb(255 141 151 / 35%);
+  border: 1px solid rgb(var(--color-danger-rgb) / 35%);
   border-radius: var(--radius-sm);
-  background: rgb(255 141 151 / 10%);
-  color: #ffd3d7;
+  background: rgb(var(--color-danger-rgb) / 10%);
+  color: var(--color-danger);
   font-size: 11px;
 }
 
@@ -217,7 +221,7 @@
 }
 
 .entanglement-ket {
-  color: var(--color-cyan);
+  color: var(--color-cyan-strong);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
@@ -225,7 +229,7 @@
   height: 7px;
   overflow: hidden;
   border-radius: 999px;
-  background: rgb(255 255 255 / 7%);
+  background: rgb(var(--color-overlay-rgb) / 7%);
 }
 
 .entanglement-prob-fill {

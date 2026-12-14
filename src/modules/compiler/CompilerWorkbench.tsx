@@ -119,7 +119,7 @@ function GateSequenceStrip({
         <span className="compiler-wire-label">q{qubit}</span>
         {operations.length === 0 ? (
           <span className="compiler-empty-gates">
-            Identity — 0 gates emitted (no-op within tolerance)
+            Identity — no gates required (equivalent within tolerance)
           </span>
         ) : (
           operations.map((gate, index) => {

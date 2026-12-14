@@ -1,66 +1,58 @@
 # Module contracts
 
-Shared public TypeScript interfaces are defined once in `src/types/quantum.ts`
-and re-exported from `src/types/index.ts`. They are intentionally data-only and
-do not import React or implementation code. Cross-module code should import
-contracts from the `src/types` public entry point.
+Shared public TypeScript interfaces are defined once in
+[`src/types/quantum.ts`](../src/types/quantum.ts) and re-exported from
+[`src/types/index.ts`](../src/types/index.ts). They are data-only and import no
+React or implementation code. Import shared contracts from `src/types`; use a
+module's `src/modules/<name>` barrel for module-specific shared type imports.
 
-## Public contracts
+## Canonical shared types
 
-- `ComplexNumber`: real and imaginary components.
-- `QuantumState`: qubit count and amplitudes in canonical basis-index order.
-- `QuantumGate`: H, X, Y, Z, CNOT, Rx, Ry, or Rz with explicit qubit indices.
-- `Circuit` / `CircuitOperation`: ordered operations over a declared register.
-- `SimulationResult`: calculated state and per-step states.
-- `MeasurementResult`: shot count, outcome counts, and probabilities.
-- `BlochCoordinates`: x, y, and z coordinates.
-- `UnitaryMatrix`: row-major entries and qubit count.
-- `DecompositionResult`: source unitary, operations, and global-phase-aware
-  equivalence information.
+The shared contracts include `ComplexNumber`, `QuantumState`, `ComplexMatrix`,
+the `QuantumGate` variants, `Circuit` / `CircuitOperation`,
+`SimulationRequest` / `SimulationResponse` / `SimulationResult` and typed
+errors, `MeasurementRequest` / `MeasurementResult`, `BlochCoordinates` /
+`BlochSphereInput`, `UnitaryMatrix`, and `DecompositionResult`. There are no
+duplicate module-local definitions.
 
-`src/engine/index.ts` is the engine's public entry point.
-`src/engine/bit-order.ts` is the canonical shared utility for index conversion,
-display conversion, and basis-state CNOT behavior. Feature code must import
-these shared functions rather than reimplementing bit shifts or reversing
-strings independently.
+The full simulator boundary, input/output invariants, units, and fixture
+limitations are specified in [`TEAM_CONTRACTS.md`](./TEAM_CONTRACTS.md).
+Project-wide indexing, tensor ordering, display, execution, Bloch, and global
+phase conventions are specified in
+[`QUANTUM_CONVENTIONS.md`](./QUANTUM_CONVENTIONS.md).
 
-## Contract invariants
+## Current implementation
 
-- `QuantumState.amplitudes` has length `2 ** qubitCount`; element `i` is the
-  amplitude for little-endian basis index `i`.
-- Gate qubit indices are zero-based. CNOT control and target are distinct.
-- `Circuit.operations` are applied in array order.
-- A `UnitaryMatrix` has `2 ** qubitCount` rows and columns in the documented
-  row-major, column-vector convention.
-- Measurement counts use display-order bitstring keys and sum to `shotCount`;
-  probabilities use the same keys and sum to one (within numeric tolerance).
-- `DecompositionResult.equivalentUpToGlobalPhase` describes equivalence, not
-  exact matrix equality; `globalPhase` is null only when it was not calculated.
+`src/engine/index.ts` exposes little-endian helpers and the shared classical
+state-vector simulator. The simulator supports H, X, Y, Z, CNOT, RX, RY, and RZ
+gates, plus measurement sampling, reduced density matrices, and Bloch inputs.
+It validates circuit structure, gate indices, state dimensions, and state
+normalization. Its maximum register size is 16 qubits; larger simulations are
+not supported.
 
-These are contracts for implementations and tests; current interfaces describe
-the data shapes but do not validate or calculate these invariants.
+Module barrels expose their existing views and shared contracts. The app shell
+owns route registration and the small shared state lifecycle. Feature modules
+consume the engine public API; the engine must not import React, app code, or a
+feature module. Visualizations derive their quantum values from engine output,
+and development fixtures are not a substitute for simulation.
 
-## Ownership, exports, and allowed imports
+The Compiler module performs single-qubit unitary decomposition and
+verification. Its emitted gate sequence can be run by the shared simulator;
+the simulator does not duplicate compiler matrix decomposition.
 
-| Module                 | Owns                                                | Intended public exports                                         | May import                                 |
-| ---------------------- | --------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------ |
-| `engine/complex`       | Complex arithmetic                                  | Add, multiply, conjugate, and magnitude functions               | Shared types                               |
-| `engine/matrix`        | Matrix operations and validation                    | Matrix multiplication and matrix-vector operations              | Complex utilities, shared types            |
-| `engine/gates`         | Gate matrices and gate application primitives       | Gate matrices and indexed gate application                      | Matrix, complex, bit-order, shared types   |
-| `engine/statevector`   | State initialization, normalization, basis indexing | State constructors and validated state operations               | Complex, gates, bit-order, shared types    |
-| `engine/simulator`     | Ordered circuit execution and step results          | Circuit simulation returning `SimulationResult`                 | Engine public APIs, shared types           |
-| `engine/measurement`   | Outcome probabilities and sampling                  | Probability calculation and measurement sampling                | Statevector, bit-order, shared types       |
-| `engine/bloch`         | Single-qubit Bloch coordinates/reduced states       | Reduced-state and Bloch-coordinate calculation                  | Statevector, matrix, shared types          |
-| `engine/decomposition` | Unitary synthesis and equivalence                   | Decomposition and global-phase-aware equivalence verification   | Gates, matrix, complex, shared types       |
-| `modules/*`            | Feature experience and user interaction             | Feature page/components through a deliberate module entry point | Engine public API, shared types, common UI |
-| `app` / `components`   | Routes, shell, design-system presentation           | Application shell and shared UI primitives                      | Feature public APIs and shared UI          |
+## Module ownership and public contract entry points
 
-The “intended public exports” describe the future API shape and are not claims
-that these calculation modules already exist. The current engine public entry
-point exposes the bit-order helpers only.
+| Module          | Feature responsibility                                | Current public contract entry point |
+| --------------- | ----------------------------------------------------- | ----------------------------------- |
+| Quantum lab     | Engine integration, simulation request/result display | `src/modules/quantum-lab`           |
+| Circuit builder | Circuit editing, gates, execution controls            | `src/modules/circuit-builder`       |
+| Bloch sphere    | Reduced-state visualization                           | `src/modules/bloch-sphere`          |
+| Foundations     | Guided quantum concepts                               | `src/modules/foundations`           |
+| Entanglement    | Multi-qubit learning experiences                      | `src/modules/entanglement`          |
+| Compiler        | Unitary decomposition and verification                | `src/modules/compiler`              |
+| Tutorials       | Guided activities                                     | `src/modules/tutorials`             |
+| Challenges      | Practice activities                                   | `src/modules/challenges`            |
 
-The engine must never import React, the app, or a feature module. A feature must
-not calculate its own quantum results. Avoid importing another module's
-internal files; add a deliberate public entry point when cross-module reuse is
-needed. These contracts are boundaries for future work, not claims that those
-modules are already implemented.
+Team ownership and protected paths are in
+[`FILE_OWNERSHIP.md`](./FILE_OWNERSHIP.md). For branches, review, and
+integration, see [`INTEGRATION_GUIDE.md`](./INTEGRATION_GUIDE.md).

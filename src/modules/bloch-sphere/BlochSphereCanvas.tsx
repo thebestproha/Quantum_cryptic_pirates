@@ -37,7 +37,7 @@ interface AxisDescriptor {
   readonly to: BlochCoordinates;
   readonly positiveLabel: string;
   readonly negativeLabel: string;
-  readonly color: string;
+  readonly colorToken: string;
 }
 
 const AXES: readonly AxisDescriptor[] = [
@@ -47,7 +47,7 @@ const AXES: readonly AxisDescriptor[] = [
     to: { x: 1.14, y: 0, z: 0 },
     positiveLabel: "+X |+⟩",
     negativeLabel: "−X |−⟩",
-    color: "rgba(106, 155, 255, 0.72)",
+    colorToken: "--viz-axis-x",
   },
   {
     id: "y",
@@ -55,7 +55,7 @@ const AXES: readonly AxisDescriptor[] = [
     to: { x: 0, y: 1.14, z: 0 },
     positiveLabel: "+Y |+i⟩",
     negativeLabel: "−Y |−i⟩",
-    color: "rgba(162, 138, 255, 0.72)",
+    colorToken: "--viz-axis-y",
   },
   {
     id: "z",
@@ -63,7 +63,7 @@ const AXES: readonly AxisDescriptor[] = [
     to: { x: 0, y: 0, z: 1.14 },
     positiveLabel: "+Z |0⟩",
     negativeLabel: "−Z |1⟩",
-    color: "rgba(86, 216, 230, 0.85)",
+    colorToken: "--viz-axis-z",
   },
 ];
 
@@ -204,6 +204,8 @@ export function BlochSphereCanvas({
     if (!ctx) {
       return;
     }
+    const styles = window.getComputedStyle(canvas);
+    const color = (token: string) => styles.getPropertyValue(token).trim();
 
     const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
     const width = canvas.width / dpr;
@@ -234,15 +236,15 @@ export function BlochSphereCanvas({
       viewport.centerY,
       radius * 1.05,
     );
-    sphereGradient.addColorStop(0, "rgba(86, 216, 230, 0.11)");
-    sphereGradient.addColorStop(0.55, "rgba(17, 26, 37, 0.55)");
-    sphereGradient.addColorStop(1, "rgba(8, 12, 18, 0.85)");
+    sphereGradient.addColorStop(0, color("--viz-sphere-glow"));
+    sphereGradient.addColorStop(0.55, color("--viz-sphere-mid"));
+    sphereGradient.addColorStop(1, color("--viz-sphere-shadow"));
 
     ctx.beginPath();
     ctx.arc(viewport.centerX, viewport.centerY, radius * 1.02, 0, Math.PI * 2);
     ctx.fillStyle = sphereGradient;
     ctx.fill();
-    ctx.strokeStyle = "rgba(153, 178, 205, 0.2)";
+    ctx.strokeStyle = color("--viz-sphere-outline");
     ctx.lineWidth = 1.25;
     ctx.stroke();
 
@@ -252,8 +254,8 @@ export function BlochSphereCanvas({
       NORTH_LAT_RING,
       activeCamera,
       viewport,
-      "rgba(153, 178, 205, 0.13)",
-      "rgba(153, 178, 205, 0.06)",
+      color("--viz-grid-front"),
+      color("--viz-grid-back"),
       1,
     );
     drawPolylineRing(
@@ -261,8 +263,8 @@ export function BlochSphereCanvas({
       SOUTH_LAT_RING,
       activeCamera,
       viewport,
-      "rgba(153, 178, 205, 0.13)",
-      "rgba(153, 178, 205, 0.06)",
+      color("--viz-grid-front"),
+      color("--viz-grid-back"),
       1,
     );
     drawPolylineRing(
@@ -270,8 +272,8 @@ export function BlochSphereCanvas({
       XZ_MERIDIAN,
       activeCamera,
       viewport,
-      "rgba(106, 155, 255, 0.22)",
-      "rgba(106, 155, 255, 0.08)",
+      color("--viz-axis-x"),
+      color("--viz-grid-back"),
       1,
     );
     drawPolylineRing(
@@ -279,8 +281,8 @@ export function BlochSphereCanvas({
       YZ_MERIDIAN,
       activeCamera,
       viewport,
-      "rgba(162, 138, 255, 0.22)",
-      "rgba(162, 138, 255, 0.08)",
+      color("--viz-axis-y"),
+      color("--viz-grid-back"),
       1,
     );
     drawPolylineRing(
@@ -288,8 +290,8 @@ export function BlochSphereCanvas({
       EQUATOR_RING,
       activeCamera,
       viewport,
-      "rgba(86, 216, 230, 0.38)",
-      "rgba(86, 216, 230, 0.14)",
+      color("--viz-axis-z"),
+      color("--viz-grid-back"),
       1.35,
     );
 
@@ -307,7 +309,7 @@ export function BlochSphereCanvas({
       ctx.beginPath();
       ctx.moveTo(start.x, start.y);
       ctx.lineTo(end.x, end.y);
-      ctx.strokeStyle = axis.color;
+      ctx.strokeStyle = color(axis.colorToken);
       ctx.lineWidth = 1.25;
       ctx.stroke();
 
@@ -330,10 +332,12 @@ export function BlochSphereCanvas({
         viewport,
       );
 
-      ctx.fillStyle = end.depth >= 0 ? "#e8edf5" : "#8291a2";
+      ctx.fillStyle =
+        end.depth >= 0 ? color("--viz-text-primary") : color("--viz-text-secondary");
       ctx.fillText(axis.positiveLabel, labelPos.x, labelPos.y);
 
-      ctx.fillStyle = start.depth >= 0 ? "#9aa8b8" : "#627182";
+      ctx.fillStyle =
+        start.depth >= 0 ? color("--viz-text-secondary") : color("--viz-text-muted");
       ctx.fillText(axis.negativeLabel, negLabelPos.x, negLabelPos.y);
     }
 
@@ -346,14 +350,14 @@ export function BlochSphereCanvas({
         ctx.setLineDash([4, 4]);
         ctx.moveTo(origin.x, origin.y);
         ctx.lineTo(beforeTip.x, beforeTip.y);
-        ctx.strokeStyle = "rgba(162, 138, 255, 0.72)";
+        ctx.strokeStyle = color("--viz-before");
         ctx.lineWidth = 2;
         ctx.stroke();
         ctx.setLineDash([]);
 
         ctx.beginPath();
         ctx.arc(beforeTip.x, beforeTip.y, 4, 0, Math.PI * 2);
-        ctx.fillStyle = "#a28aff";
+        ctx.fillStyle = color("--viz-before");
         ctx.fill();
       }
 
@@ -369,7 +373,7 @@ export function BlochSphereCanvas({
           }
         });
         ctx.setLineDash([2, 3]);
-        ctx.strokeStyle = "rgba(121, 216, 173, 0.55)";
+        ctx.strokeStyle = color("--viz-transition");
         ctx.lineWidth = 1.5;
         ctx.stroke();
         ctx.setLineDash([]);
@@ -383,9 +387,9 @@ export function BlochSphereCanvas({
     if (norm < 0.02) {
       ctx.beginPath();
       ctx.arc(origin.x, origin.y, 7, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(86, 216, 230, 0.25)";
+      ctx.fillStyle = color("--viz-sphere-glow");
       ctx.fill();
-      ctx.strokeStyle = "#56d8e6";
+      ctx.strokeStyle = color("--viz-state");
       ctx.lineWidth = 2;
       ctx.stroke();
     } else {
@@ -402,7 +406,7 @@ export function BlochSphereCanvas({
       ctx.moveTo(origin.x, origin.y);
       ctx.lineTo(equatorialShadow.x, equatorialShadow.y);
       ctx.lineTo(tip.x, tip.y);
-      ctx.strokeStyle = "rgba(86, 216, 230, 0.28)";
+      ctx.strokeStyle = color("--viz-state");
       ctx.lineWidth = 1.1;
       ctx.stroke();
       ctx.setLineDash([]);
@@ -411,17 +415,17 @@ export function BlochSphereCanvas({
       ctx.beginPath();
       ctx.moveTo(origin.x, origin.y);
       ctx.lineTo(tip.x, tip.y);
-      ctx.strokeStyle = "#56d8e6";
+      ctx.strokeStyle = color("--viz-state");
       ctx.lineWidth = 2.75;
       ctx.stroke();
 
-      drawArrowHead(ctx, origin.x, origin.y, tip.x, tip.y, "#56d8e6", 11);
+      drawArrowHead(ctx, origin.x, origin.y, tip.x, tip.y, color("--viz-state"), 11);
 
       ctx.beginPath();
       ctx.arc(tip.x, tip.y, 5, 0, Math.PI * 2);
-      ctx.fillStyle = "#dffbff";
+      ctx.fillStyle = color("--viz-state-highlight");
       ctx.fill();
-      ctx.strokeStyle = "rgba(86, 216, 230, 0.45)";
+      ctx.strokeStyle = color("--viz-state");
       ctx.lineWidth = 4;
       ctx.stroke();
     }
@@ -429,11 +433,20 @@ export function BlochSphereCanvas({
     // Center origin pivot
     ctx.beginPath();
     ctx.arc(origin.x, origin.y, 2.5, 0, Math.PI * 2);
-    ctx.fillStyle = "#9aa8b8";
+    ctx.fillStyle = color("--viz-origin");
     ctx.fill();
 
     ctx.restore();
   }, [beforeCoordinates, coordinates, showBeforeState]);
+
+  useEffect(() => {
+    const observer = new MutationObserver(drawScene);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+    return () => observer.disconnect();
+  }, [drawScene]);
 
   // Size canvas cleanly for container + HiDPI
   useEffect(() => {
@@ -584,6 +597,7 @@ export function BlochSphereCanvas({
       <canvas
         aria-label={ariaLabel}
         className="bloch-canvas"
+        ref={canvasRef}
         onKeyDown={handleKeyDown}
         onPointerCancel={handlePointerUp}
         onPointerDown={handlePointerDown}

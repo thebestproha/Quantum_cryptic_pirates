@@ -31,6 +31,7 @@ import {
   DEFAULT_ROTATION_ANGLE_RADIANS,
   findGateSpanningCell,
   formatRotationAngle,
+  getGateSpanRange,
   isCnotGate,
   isRotationGate,
   MAX_QUBIT_COUNT,
@@ -514,91 +515,99 @@ export function CircuitComposer({
         />
       </Panel>
 
-      {selectedGate && (
-        <div
-          aria-label="Selected gate actions"
-          className="cb-selection-bar"
-          role="region"
-        >
-          <p className="cb-status-message">
-            Selected: <strong>{describePlacedGate(selectedGate)}</strong>
-          </p>
-          <div className="cb-selection-actions">
-            <Button
-              aria-label="Move selected gate left"
-              onClick={() =>
-                dispatch({
-                  type: "REORDER_GATE",
-                  gateId: selectedGate.id,
-                  direction: "left",
-                })
-              }
-              size="small"
-              variant="secondary"
+      {selectedGate &&
+        (() => {
+          const selectedSpan = getGateSpanRange(selectedGate.gate);
+          return (
+            <div
+              aria-label="Selected gate actions"
+              className="cb-selection-bar"
+              role="region"
             >
-              <ArrowLeft aria-hidden="true" size={14} />
-              Left
-            </Button>
-            <Button
-              aria-label="Move selected gate right"
-              onClick={() =>
-                dispatch({
-                  type: "REORDER_GATE",
-                  gateId: selectedGate.id,
-                  direction: "right",
-                })
-              }
-              size="small"
-              variant="secondary"
-            >
-              <ArrowRight aria-hidden="true" size={14} />
-              Right
-            </Button>
-            <Button
-              aria-label="Move selected gate up"
-              onClick={() =>
-                dispatch({
-                  type: "REORDER_GATE",
-                  gateId: selectedGate.id,
-                  direction: "up",
-                })
-              }
-              size="small"
-              variant="secondary"
-            >
-              <ArrowUp aria-hidden="true" size={14} />
-              Up
-            </Button>
-            <Button
-              aria-label="Move selected gate down"
-              onClick={() =>
-                dispatch({
-                  type: "REORDER_GATE",
-                  gateId: selectedGate.id,
-                  direction: "down",
-                })
-              }
-              size="small"
-              variant="secondary"
-            >
-              <ArrowDown aria-hidden="true" size={14} />
-              Down
-            </Button>
-            <Button
-              aria-label="Delete selected gate"
-              onClick={() => {
-                dispatch({ type: "REMOVE_GATE", gateId: selectedGate.id });
-                setStatusMessage("Removed selected gate.");
-              }}
-              size="small"
-              variant="secondary"
-            >
-              <Trash2 aria-hidden="true" size={14} />
-              Delete
-            </Button>
-          </div>
-        </div>
-      )}
+              <p className="cb-status-message">
+                Selected: <strong>{describePlacedGate(selectedGate)}</strong>
+              </p>
+              <div className="cb-selection-actions">
+                <Button
+                  aria-label="Move selected gate left"
+                  disabled={selectedGate.step === 0}
+                  onClick={() =>
+                    dispatch({
+                      type: "REORDER_GATE",
+                      gateId: selectedGate.id,
+                      direction: "left",
+                    })
+                  }
+                  size="small"
+                  variant="secondary"
+                >
+                  <ArrowLeft aria-hidden="true" size={14} />
+                  Left
+                </Button>
+                <Button
+                  aria-label="Move selected gate right"
+                  disabled={selectedGate.step >= state.present.stepCount - 1}
+                  onClick={() =>
+                    dispatch({
+                      type: "REORDER_GATE",
+                      gateId: selectedGate.id,
+                      direction: "right",
+                    })
+                  }
+                  size="small"
+                  variant="secondary"
+                >
+                  <ArrowRight aria-hidden="true" size={14} />
+                  Right
+                </Button>
+                <Button
+                  aria-label="Move selected gate up"
+                  disabled={selectedSpan.minQubit === 0}
+                  onClick={() =>
+                    dispatch({
+                      type: "REORDER_GATE",
+                      gateId: selectedGate.id,
+                      direction: "up",
+                    })
+                  }
+                  size="small"
+                  variant="secondary"
+                >
+                  <ArrowUp aria-hidden="true" size={14} />
+                  Up
+                </Button>
+                <Button
+                  aria-label="Move selected gate down"
+                  disabled={selectedSpan.maxQubit >= state.present.qubitCount - 1}
+                  onClick={() =>
+                    dispatch({
+                      type: "REORDER_GATE",
+                      gateId: selectedGate.id,
+                      direction: "down",
+                    })
+                  }
+                  size="small"
+                  variant="secondary"
+                >
+                  <ArrowDown aria-hidden="true" size={14} />
+                  Down
+                </Button>
+                <Button
+                  aria-label="Delete selected gate"
+                  onClick={() => {
+                    dispatch({ type: "REMOVE_GATE", gateId: selectedGate.id });
+                    setStatusMessage("Removed selected gate.");
+                  }}
+                  size="small"
+                  variant="secondary"
+                >
+                  <Trash2 aria-hidden="true" size={14} />
+                  Delete
+                </Button>
+              </div>
+            </div>
+          );
+        })()}
 
       <div className="cb-details-grid">
         <Panel aria-labelledby="cb-inspector-heading" className="cb-panel">

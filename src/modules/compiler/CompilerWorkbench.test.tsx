@@ -22,7 +22,9 @@ describe("CompilerWorkbench", () => {
     render(<CompilerWorkbench />);
 
     fireEvent.click(screen.getByRole("button", { name: "I" }));
-    expect(screen.getByText(/Identity — 0 gates emitted/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Identity — no gates required \(equivalent within tolerance\)/i),
+    ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "X" }));
     const sequenceRegion = screen.getByLabelText("Compiled gate sequence");

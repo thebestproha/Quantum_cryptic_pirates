@@ -154,7 +154,23 @@ export function runTutorialSimulation(
     return { status: "unconnected" };
   }
 
-  const response = simulator.simulate({ circuit, initialState });
+  let response: ReturnType<QuantumSimulator["simulate"]>;
+
+  try {
+    response = simulator.simulate({ circuit, initialState });
+  } catch (error) {
+    return {
+      status: "error",
+      error: {
+        code: "NUMERICAL_FAILURE",
+        message:
+          error instanceof Error
+            ? error.message
+            : "Simulator threw an unexpected error.",
+      },
+    };
+  }
+
   if (!response.ok) {
     return { status: "error", error: response.error };
   }

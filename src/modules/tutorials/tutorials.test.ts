@@ -194,4 +194,35 @@ describe("tutorials curriculum and helpers", () => {
       },
     });
   });
+
+  it("returns a structured error when the simulator throws", () => {
+    const circuit = TUTORIAL_CURRICULUM[3].steps[1].workedExample!.circuit;
+    const throwingSimulator: QuantumSimulator = {
+      simulate: () => {
+        throw new Error("Simulator unavailable");
+      },
+    };
+
+    expect(runTutorialSimulation(throwingSimulator, circuit)).toEqual({
+      status: "error",
+      error: {
+        code: "NUMERICAL_FAILURE",
+        message: "Simulator unavailable",
+      },
+    });
+
+    const nonErrorThrowingSimulator: QuantumSimulator = {
+      simulate: () => {
+        throw "unexpected";
+      },
+    };
+
+    expect(runTutorialSimulation(nonErrorThrowingSimulator, circuit)).toEqual({
+      status: "error",
+      error: {
+        code: "NUMERICAL_FAILURE",
+        message: "Simulator threw an unexpected error.",
+      },
+    });
+  });
 });

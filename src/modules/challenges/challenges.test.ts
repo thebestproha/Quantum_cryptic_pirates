@@ -219,6 +219,101 @@ describe("challenges catalog and verification", () => {
     }
   });
 
+  it("returns a structured error when a reasoning reference simulator throws", () => {
+    const challenge = CHALLENGE_CATALOG.find((c) => c.id === "predict-hz-h-outcome");
+    expect(challenge?.kind).toBe("reasoning");
+
+    if (challenge?.kind === "reasoning") {
+      const throwingSimulator: QuantumSimulator = {
+        simulate: () => {
+          throw new Error("Reference simulation failed");
+        },
+      };
+
+      const result = verifyReasoningChallenge(
+        challenge,
+        challenge.correctOptionId,
+        throwingSimulator,
+      );
+
+      expect(result.status).toBe("error");
+      expect(result.simulationError?.code).toBe("NUMERICAL_FAILURE");
+      expect(result.simulationError?.message).toBe("Reference simulation failed");
+    }
+  });
+
+  it("returns a structured error when a circuit simulator throws", () => {
+    const challenge = CHALLENGE_CATALOG.find((c) => c.id === "bell-phi-plus");
+    expect(challenge?.kind).toBe("circuit");
+
+    if (challenge?.kind === "circuit") {
+      const bellCircuit: Circuit = {
+        qubitCount: 2,
+        operations: [
+          { gate: { type: "H", qubit: 0 } },
+          { gate: { type: "CNOT", controlQubit: 0, targetQubit: 1 } },
+        ],
+      };
+      const throwingSimulator: QuantumSimulator = {
+        simulate: () => {
+          throw new Error("Circuit simulation failed");
+        },
+      };
+
+      const result = verifyCircuitChallenge(challenge, bellCircuit, throwingSimulator);
+
+      expect(result.status).toBe("error");
+      expect(result.simulationError?.code).toBe("NUMERICAL_FAILURE");
+      expect(result.simulationError?.message).toBe("Circuit simulation failed");
+
+      const nonErrorThrowingSimulator: QuantumSimulator = {
+        simulate: () => {
+          throw "unexpected";
+        },
+      };
+      const nonErrorResult = verifyCircuitChallenge(
+        challenge,
+        bellCircuit,
+        nonErrorThrowingSimulator,
+      );
+      expect(nonErrorResult.status).toBe("error");
+      expect(nonErrorResult.simulationError?.message).toBe(
+        "An unexpected error was thrown.",
+      );
+    }
+  });
+
+  it("preserves a successful simulated result when measurement sampling throws", () => {
+    const challenge = CHALLENGE_CATALOG.find((c) => c.id === "bell-phi-plus");
+    expect(challenge?.kind).toBe("circuit");
+
+    if (challenge?.kind === "circuit") {
+      const bellCircuit: Circuit = {
+        qubitCount: 2,
+        operations: [
+          { gate: { type: "H", qubit: 0 } },
+          { gate: { type: "CNOT", controlQubit: 0, targetQubit: 1 } },
+        ],
+      };
+      const throwingSampler: MeasurementSampler = () => {
+        throw new Error("Measurement sampling failed");
+      };
+
+      const result = verifyCircuitChallenge(
+        challenge,
+        bellCircuit,
+        createTestStubSimulator(),
+        throwingSampler,
+      );
+
+      expect(result.status).toBe("error");
+      expect(result.summary).toContain("Measurement sampling failed");
+      expect(result.simulatedResult?.state).toBeDefined();
+      expect(result.simulatedResult?.state.qubitCount).toBe(2);
+      expect(result.measurementResult).toBeUndefined();
+    }
+  });
+
   it("verifies circuit-construction challenges across multiple input states and gate constraints", () => {
     const sim = createTestStubSimulator();
     const constructX = CHALLENGE_CATALOG.find((c) => c.id === "construct-x-via-hz");

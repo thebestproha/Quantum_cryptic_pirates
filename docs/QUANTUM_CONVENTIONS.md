@@ -49,7 +49,7 @@ display bits = q(n-1) ... q1 q0
 
 Thus a two-qubit basis index of `1` is displayed `|01>` and its measurement
 bitstring is `"01"`. `formatBasisBitstring` and
-`formatMeasurementBitstring` are the canonical conversion functions. A future
+`formatMeasurementBitstring` are the canonical conversion functions. A
 visualization may label individual wires by qubit index, but must not silently
 reverse the state or outcome string.
 
@@ -61,6 +61,7 @@ reverse the state or outcome string.
 - Applying a gate to a state means left multiplication: `state' = U * state`.
 - Circuit operations execute in listed order. If a sequence is expressed as one
   matrix product, the later operation appears farther left.
+- Rotation-gate parameters `angleRadians` are measured in radians.
 - A controlled gate names control and target explicitly; CNOT control is not
   inferred from visual wire position.
 
@@ -80,14 +81,20 @@ reverse the state or outcome string.
 
 - Multi-qubit Bloch views describe a reduced single-qubit state, not an
   arbitrarily selected amplitude. The reduction must be computed by the engine.
+- `BlochCoordinates` are Cartesian coordinates. When spherical values are
+  supplied, theta is the polar angle from +z in `[0, pi]`, and phi is
+  `atan2(y, x)` wrapped to `(-pi, pi]`; both are in radians. An undefined angle
+  is `null` (phi at a pole, and both angles for the zero vector).
 
 ## Global phase and decomposition
 
 Two pure states or unitaries that differ only by a unit-magnitude global phase
 are physically equivalent. Exact element-by-element equality is not the
-equivalence criterion for compiler verification. Decomposition reports must
-state whether equivalence is up to global phase and retain the phase when it is
-available.
+equivalence criterion for compiler verification. A decomposition reports
+whether equivalence is up to global phase and retains the unit-magnitude
+complex factor when calculated. A concrete comparison API must specify whether
+its reported factor maps the source to the decomposition or the decomposition
+to the source; the current shared type does not encode that orientation.
 
 ## Tests and enforcement
 

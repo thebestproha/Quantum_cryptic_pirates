@@ -43,9 +43,10 @@ only when a shared behavior is demonstrated.
 Use real links for navigation. Controls that are not implemented must not be
 presented as interactive. Provide visible keyboard focus, descriptive labels,
 and appropriate empty, loading, and error states. The module pages explicitly
-identify themselves as unimplemented foundations rather than showing fabricated
-quantum results. The overview's four-representation roadmap is informational,
-not a visualization of calculated state.
+show calculated quantum results from the shared engine or compiler, or explain
+when a feature is unavailable. Never present fabricated results or imply
+quantum-hardware execution. The overview's four-representation roadmap is
+informational, not a visualization of calculated state.
 
 ## Responsive layout
 
@@ -65,7 +66,7 @@ browser's native modal behavior.
 
 ## Motion
 
-Use CSS transitions for simple hover and focus feedback. Anime.js is the
-designated library for advanced state and circuit transitions when those modules
-exist. Respect `prefers-reduced-motion`. The simulator determines destination
-values before any animation begins.
+Use CSS transitions for simple hover and focus feedback. Anime.js is available
+for future advanced state and circuit transitions. Respect
+`prefers-reduced-motion`. The simulator determines destination values before
+any animation begins.

@@ -310,4 +310,19 @@ describe("FoundationsView", () => {
     );
     expect(screen.getByText("MAXIMALLY MIXED (||r|| = 0)")).toBeInTheDocument();
   });
+
+  it("handles thrown simulator callbacks without crashing", () => {
+    const throwingEngine: FoundationsEngineBridge = {
+      simulator: {
+        simulate: () => {
+          throw new Error("Temporary foundation failure");
+        },
+      },
+    };
+
+    render(<FoundationsView engine={throwingEngine} initialTopic="gates" />);
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      /Engine callback failed: Temporary foundation failure/i,
+    );
+  });
 });

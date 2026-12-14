@@ -11,6 +11,7 @@ import { GateExplorer } from "./GateExplorer";
 import { PhaseExplorer } from "./PhaseExplorer";
 import "./foundations.css";
 import { BASIS_PRESETS, FOUNDATIONS_LESSONS, SUPERPOSITION_PRESETS } from "./lessons";
+import { trySimulate } from "./engineSafety";
 import type { FoundationsLessonSpec, FoundationsViewProps } from "./types";
 
 function LessonHeader({ lesson }: { readonly lesson: FoundationsLessonSpec }) {
@@ -38,11 +39,9 @@ function QubitsBasisTopic({
   const [presetId, setPresetId] = useState(BASIS_PRESETS[2].id);
   const preset = BASIS_PRESETS.find((item) => item.id === presetId) ?? BASIS_PRESETS[0];
 
-  const simResponse = engine?.simulator?.simulate({
-    circuit: {
-      qubitCount: preset.qubitCount,
-      operations: preset.operations,
-    },
+  const { response: simResponse } = trySimulate(engine?.simulator, {
+    qubitCount: preset.qubitCount,
+    operations: preset.operations,
   });
 
   const activeState: QuantumState | null =
@@ -104,19 +103,30 @@ function SuperpositionTopic({ engine }: Pick<FoundationsViewProps, "engine">) {
   const [measurementResult, setMeasurementResult] = useState<MeasurementResult | null>(
     null,
   );
+  const [measurementError, setMeasurementError] = useState<string | null>(null);
 
   const preset =
     SUPERPOSITION_PRESETS.find((item) => item.id === presetId) ??
     SUPERPOSITION_PRESETS[0];
 
-  const simResponse = engine?.simulator?.simulate({ circuit: preset.circuit });
+  const { response: simResponse } = trySimulate(engine?.simulator, preset.circuit);
   const activeState = simResponse && simResponse.ok ? simResponse.result.state : null;
 
   function handleMeasure(shots: number) {
     if (!activeState || !engine?.measure) {
       return;
     }
-    setMeasurementResult(engine.measure({ state: activeState, shots }));
+    try {
+      setMeasurementResult(engine.measure({ state: activeState, shots }));
+      setMeasurementError(null);
+    } catch (error) {
+      setMeasurementResult(null);
+      setMeasurementError(
+        error instanceof Error
+          ? `Engine measurement callback failed: ${error.message}`
+          : "Engine measurement callback failed with an unknown error.",
+      );
+    }
   }
 
   return (
@@ -143,6 +153,13 @@ function SuperpositionTopic({ engine }: Pick<FoundationsViewProps, "engine">) {
       </div>
 
       <p className="foundations-muted-copy">{preset.description}</p>
+
+      {measurementError && (
+        <div className="foundations-error-banner" role="alert">
+          <StatusIndicator label="MEASUREMENT_CALLBACK_ERROR" status="error" />
+          <span>{measurementError}</span>
+        </div>
+      )}
 
       <AmplitudeBreakdown
         canMeasure={Boolean(engine?.measure)}
@@ -212,7 +229,7 @@ function BlochIntuitionTopic({ engine }: Pick<FoundationsViewProps, "engine">) {
     BLOCH_LESSON_CIRCUITS.find((item) => item.id === selectedId) ??
     BLOCH_LESSON_CIRCUITS[0];
 
-  const simResponse = engine?.simulator?.simulate({ circuit: selected.circuit });
+  const { response: simResponse } = trySimulate(engine?.simulator, selected.circuit);
   const activeState = simResponse && simResponse.ok ? simResponse.result.state : null;
 
   return (

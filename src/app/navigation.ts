@@ -25,6 +25,12 @@ export const navigationItems: readonly NavigationItem[] = [
     icon: Layers,
   },
   {
+    path: "/quantum-lab",
+    label: "Quantum lab",
+    description: "Simulate circuits and inspect shared state",
+    icon: Atom,
+  },
+  {
     path: "/foundations",
     label: "Foundations",
     description: "States, amplitudes, and notation",
@@ -65,5 +71,11 @@ export const navigationItems: readonly NavigationItem[] = [
     label: "Challenges",
     description: "Practice quantum reasoning",
     icon: Sparkles,
+  },
+  {
+    path: "/tutorials",
+    label: "Tutorials",
+    description: "Learn quantum computing step by step",
+    icon: BookOpen,
   },
 ];

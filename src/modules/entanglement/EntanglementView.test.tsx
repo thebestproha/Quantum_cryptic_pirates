@@ -296,4 +296,22 @@ describe("EntanglementView", () => {
     render(<EntanglementView engine={failingEngine} />);
     expect(screen.getByRole("alert")).toHaveTextContent(/Simulated numerical failure/i);
   });
+
+  it("handles thrown simulator and measurement callbacks", () => {
+    const throwingEngine: EntanglementEngineBridge = {
+      simulator: {
+        simulate: () => {
+          throw new Error("Temporary simulator failure");
+        },
+      },
+      measure: () => {
+        throw new Error("Temporary measurement failure");
+      },
+    };
+
+    render(<EntanglementView engine={throwingEngine} />);
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      /Engine callback failed: Temporary simulator failure/i,
+    );
+  });
 });

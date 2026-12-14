@@ -3,6 +3,7 @@ import { Button } from "../../components/ui/Button";
 import { Panel } from "../../components/ui/Panel";
 import { StatusIndicator } from "../../components/ui/StatusIndicator";
 import { bitsFromBasisIndex, formatBasisBitstring } from "../../engine";
+import { amplitudeProbability } from "../foundations";
 import type { MeasurementResult, QuantumState } from "../../types";
 
 export interface CorrelationPanelProps {
@@ -46,7 +47,7 @@ export function CorrelationPanel({
   }
 
   const jointRows = state.amplitudes.map((amp, index) => {
-    const probability = amp.real * amp.real + amp.imaginary * amp.imaginary;
+    const probability = amplitudeProbability(amp);
     const bitstring = formatBasisBitstring(index, state.qubitCount);
     const bits = bitsFromBasisIndex(index, state.qubitCount);
     return {

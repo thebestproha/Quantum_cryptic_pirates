@@ -9,6 +9,13 @@ export interface QuantumState {
   readonly amplitudes: readonly ComplexNumber[];
 }
 
+export interface ComplexMatrix {
+  readonly rows: number;
+  readonly columns: number;
+  /** Row-major storage; matrix-vector operations treat vectors as columns. */
+  readonly entries: readonly (readonly ComplexNumber[])[];
+}
+
 export type FixedGateType = "H" | "X" | "Y" | "Z";
 export type RotationGateType = "RX" | "RY" | "RZ";
 
@@ -42,7 +49,36 @@ export interface Circuit {
 
 export interface SimulationResult {
   readonly state: QuantumState;
+  /** One state after each circuit operation, in circuit order. */
   readonly stepStates: readonly QuantumState[];
+}
+
+export interface SimulationRequest {
+  readonly circuit: Circuit;
+  /** Defaults to the all-zero computational basis state when omitted. */
+  readonly initialState?: QuantumState;
+}
+
+export type SimulationErrorCode =
+  "INVALID_STATE" | "INVALID_CIRCUIT" | "UNSUPPORTED_OPERATION" | "NUMERICAL_FAILURE";
+
+export interface SimulationError {
+  readonly code: SimulationErrorCode;
+  readonly message: string;
+  readonly operationIndex?: number;
+}
+
+export type SimulationResponse =
+  | { readonly ok: true; readonly result: SimulationResult }
+  | { readonly ok: false; readonly error: SimulationError };
+
+export interface QuantumSimulator {
+  simulate(request: SimulationRequest): SimulationResponse;
+}
+
+export interface MeasurementRequest {
+  readonly state: QuantumState;
+  readonly shots: number;
 }
 
 export interface MeasurementResult {
@@ -58,10 +94,15 @@ export interface BlochCoordinates {
   readonly z: number;
 }
 
-export interface UnitaryMatrix {
+export interface BlochSphereInput {
+  readonly qubitIndex: number;
+  readonly coordinates: BlochCoordinates;
+  readonly thetaRadians: number | null;
+  readonly phiRadians: number | null;
+}
+
+export interface UnitaryMatrix extends ComplexMatrix {
   readonly qubitCount: number;
-  /** Square matrix in row-major storage; statevectors are column vectors. */
-  readonly entries: readonly (readonly ComplexNumber[])[];
 }
 
 export interface DecompositionResult {

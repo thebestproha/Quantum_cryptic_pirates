@@ -2,13 +2,19 @@ import { useState } from "react";
 import { Button } from "../../components/ui/Button";
 import { Panel } from "../../components/ui/Panel";
 import { StatusIndicator } from "../../components/ui/StatusIndicator";
-import type { MeasurementResult, QuantumState, SimulationError } from "../../types";
+import type {
+  BlochSphereInput,
+  MeasurementResult,
+  QuantumState,
+  SimulationError,
+  SimulationResponse,
+} from "../../types";
 import { BlochSphereView } from "../bloch-sphere";
 import { CorrelationPanel } from "./CorrelationPanel";
 import { ReducedDensityMatrixCard } from "./ReducedDensityMatrixCard";
 import "./entanglement.css";
 import { ENTANGLEMENT_EXPERIMENTS, formatCircuitOperation } from "./experiments";
-import type { EntanglementViewProps } from "./types";
+import type { EntanglementViewProps, ReducedDensityMatrixResult } from "./types";
 
 export function EntanglementView({
   engine,
@@ -20,18 +26,30 @@ export function EntanglementView({
   const [measurementResult, setMeasurementResult] = useState<MeasurementResult | null>(
     null,
   );
+  const [callbackError, setCallbackError] = useState<SimulationError | null>(null);
 
   const experiment =
     ENTANGLEMENT_EXPERIMENTS.find((item) => item.id === experimentId) ??
     ENTANGLEMENT_EXPERIMENTS[0];
 
-  const initialSim = engine?.simulator?.simulate({
-    circuit: { qubitCount: 2, operations: [] },
-  });
-  const circuitSim = engine?.simulator?.simulate({ circuit: experiment.circuit });
-
-  const simError: SimulationError | null =
-    circuitSim && !circuitSim.ok ? circuitSim.error : null;
+  let initialSim: SimulationResponse | null = null;
+  let circuitSim: SimulationResponse | null = null;
+  let thrownEngineError: SimulationError | null = null;
+  try {
+    initialSim =
+      engine?.simulator?.simulate({
+        circuit: { qubitCount: 2, operations: [] },
+      }) ?? null;
+    circuitSim = engine?.simulator?.simulate({ circuit: experiment.circuit }) ?? null;
+  } catch (error) {
+    thrownEngineError = {
+      code: "NUMERICAL_FAILURE",
+      message:
+        error instanceof Error
+          ? `Engine callback failed: ${error.message}`
+          : "Engine callback failed with an unknown error.",
+    };
+  }
 
   const initialState: QuantumState | null =
     initialSim && initialSim.ok ? initialSim.result.state : null;
@@ -50,35 +68,64 @@ export function EntanglementView({
       : (stepStates[resolvedStepIndex - 1] ??
         (circuitSim && circuitSim.ok ? circuitSim.result.state : null));
 
-  const q1Bloch =
-    currentState && engine?.resolveBlochInput
-      ? engine.resolveBlochInput(currentState, 1)
-      : null;
-  const q0Bloch =
-    currentState && engine?.resolveBlochInput
-      ? engine.resolveBlochInput(currentState, 0)
-      : null;
+  let q1Bloch: BlochSphereInput | null = null;
+  let q0Bloch: BlochSphereInput | null = null;
+  let q1Density: ReducedDensityMatrixResult | null = null;
+  let q0Density: ReducedDensityMatrixResult | null = null;
+  if (currentState) {
+    try {
+      q1Bloch = engine?.resolveBlochInput
+        ? engine.resolveBlochInput(currentState, 1)
+        : null;
+      q0Bloch = engine?.resolveBlochInput
+        ? engine.resolveBlochInput(currentState, 0)
+        : null;
+      q1Density = engine?.computeReducedDensityMatrix
+        ? engine.computeReducedDensityMatrix(currentState, 1)
+        : null;
+      q0Density = engine?.computeReducedDensityMatrix
+        ? engine.computeReducedDensityMatrix(currentState, 0)
+        : null;
+    } catch (error) {
+      thrownEngineError ??= {
+        code: "NUMERICAL_FAILURE",
+        message:
+          error instanceof Error
+            ? `Engine callback failed: ${error.message}`
+            : "Engine callback failed with an unknown error.",
+      };
+    }
+  }
 
-  const q1Density =
-    currentState && engine?.computeReducedDensityMatrix
-      ? engine.computeReducedDensityMatrix(currentState, 1)
-      : null;
-  const q0Density =
-    currentState && engine?.computeReducedDensityMatrix
-      ? engine.computeReducedDensityMatrix(currentState, 0)
-      : null;
+  const simError: SimulationError | null =
+    thrownEngineError ??
+    callbackError ??
+    (circuitSim && !circuitSim.ok ? circuitSim.error : null);
 
   function handleSelectExperiment(nextId: typeof experiment.id) {
     setExperimentId(nextId);
     setSelectedStep("final");
     setMeasurementResult(null);
+    setCallbackError(null);
   }
 
   function handleRunMeasurement(shots: number) {
     if (!currentState || !engine?.measure) {
       return;
     }
-    setMeasurementResult(engine.measure({ state: currentState, shots }));
+    try {
+      setMeasurementResult(engine.measure({ state: currentState, shots }));
+      setCallbackError(null);
+    } catch (error) {
+      setMeasurementResult(null);
+      setCallbackError({
+        code: "NUMERICAL_FAILURE",
+        message:
+          error instanceof Error
+            ? `Engine measurement callback failed: ${error.message}`
+            : "Engine measurement callback failed with an unknown error.",
+      });
+    }
   }
 
   return (

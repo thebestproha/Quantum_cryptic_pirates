@@ -3,10 +3,17 @@
 **From Mathematics to Quantum Circuits.**
 
 Qubit Studio is a browser-first learning workspace for connecting quantum
-mathematics, states, circuits, and measurement. This repository currently
-contains the application foundation, shared contracts, and tested
-little-endian indexing utilities. The quantum simulator and interactive
-visualizations are not implemented yet; the UI labels this status explicitly.
+mathematics, states, circuits, and measurement. It includes a classical
+state-vector simulator, an interactive Circuit Composer and Quantum Lab, and
+learning modules for foundations, Bloch states, entanglement, compilation,
+tutorials, and challenges. The simulator is educational software; it does not
+execute circuits on quantum hardware.
+
+The simulator supports H, X, Y, Z, CNOT, RX, RY, and RZ for registers of up to
+16 qubits. It models ideal gate operations and computational-basis measurement;
+it does not model device noise or hardware constraints. State-vector storage
+grows exponentially with qubit count, so this is intended for small educational
+circuits.
 
 ## Requirements
 
@@ -39,8 +46,12 @@ npm run build
 - [Design system](./docs/DESIGN_SYSTEM.md)
 - [Team workflow](./docs/TEAM_WORKFLOW.md)
 - [Module contracts](./docs/MODULE_CONTRACTS.md)
+- [Shared team contracts](./docs/TEAM_CONTRACTS.md)
+- [File ownership](./docs/FILE_OWNERSHIP.md)
+- [Integration guide](./docs/INTEGRATION_GUIDE.md)
 - [Quantum conventions](./docs/QUANTUM_CONVENTIONS.md)
-- [Foundation audit checklist](./docs/FOUNDATION_AUDIT.md)
+- [Hackathon demo guide](./docs/DEMO_GUIDE.md)
+- [Historical foundation audit (Prompt 01 snapshot)](./docs/FOUNDATION_AUDIT.md)
 
 ## Dependency choices
 
@@ -54,10 +65,15 @@ tabs, and dialog primitives are in `src/components/ui/`.
 
 The foundation uses local accessible primitives rather than installing
 shadcn/ui: the current shell needs only a small component set and already has
-project-specific CSS tokens. A shared state-management package is also deferred
-until there is cross-feature application state to manage.
+project-specific CSS tokens. The app's small cross-feature quantum-state lifecycle uses React state; a
+separate state-management dependency is not needed for it.
 
 Three.js, React Three Fiber, Drei, Recharts, KaTeX, and state-management
-libraries are intentionally deferred until their feature modules need them.
-This keeps the foundation smaller and avoids presenting unimplemented
-visualizations as working product features.
+libraries remain deferred. The Bloch sphere uses the existing canvas
+visualization, and circuit probabilities are rendered from shared simulator
+results without introducing charting dependencies.
+
+Development-only sample states, circuits, and measurement data are explicitly
+tagged in `src/dev/quantum-fixtures.ts`; the module rejects production imports
+and is not a simulator. See
+[`TEAM_CONTRACTS.md`](./docs/TEAM_CONTRACTS.md#development-fixtures).
